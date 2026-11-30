@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رحلة جدول الضرب</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b1530">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="رحلة الضرب">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: playful, encouraging, for a child; big friendly targets
+IDEA: a space voyage — every right answer lifts the rocket toward the moon
+PICTURE: night sky panel with rocket climbing a dotted path to a moon
+COLOUR and TYPE: deep space blue, sunny yellow, coral accent; Baloo Bhaijaan 2
+LAYOUT: one column, sky on top, game card below; big buttons on phones
+*/
+:root{color-scheme:light dark;--bg:light-dark(#eaf2ff,#0b1530);--card:light-dark(#ffffff,#16224a);--ink:light-dark(#14204a,#f2f5ff);--soft:light-dark(#5a6690,#aab4d8);--sky:#0d1a42;--sun:#ffc93c;--coral:#ff6b6b;--ok:#2ec27e;--line:light-dark(#d5e0f7,#2a3a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Baloo Bhaijaan 2",Tahoma,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:16px max(4vw,12px) 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.1;margin:0;font-weight:800}
+.tog{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-size:16px;padding:4px 12px;min-height:44px;cursor:pointer}
+.sky{position:relative;height:190px;border-radius:24px;background:radial-gradient(circle at 20% 30%,#24357a,transparent 60%),linear-gradient(180deg,#0a1235,#1b2a6b);overflow:hidden;margin-bottom:16px}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+#rocket{transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.card{background:var(--card);border-radius:24px;padding:clamp(16px,4vw,28px);box-shadow:0 6px 0 var(--line)}
+h2{font-size:26px;margin:0 0 4px;line-height:1.2}
+.sub{color:var(--soft);margin:0 0 16px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tb{position:relative;border:0;border-radius:18px;background:var(--sun);color:#3a2600;font:inherit;font-size:30px;font-weight:800;min-height:74px;cursor:pointer;box-shadow:0 5px 0 #d99a00;transition:transform .1s}
+.tb:active{transform:translateY(4px);box-shadow:0 1px 0 #d99a00}
+.tb small{position:absolute;bottom:2px;inset-inline:0;font-size:13px;letter-spacing:1px;color:#7a4d00}
+.tb.mix{grid-column:1/-1;background:var(--coral);color:#fff;box-shadow:0 5px 0 #c94545;font-size:22px;min-height:60px}
+.tb.mix small{color:#ffe1e1}
+.btn{border:0;border-radius:16px;font:inherit;font-weight:700;font-size:20px;min-height:54px;padding:6px 22px;cursor:pointer;background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94545}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.tip{background:light-dark(#fff6d6,#2d2a12);border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:18px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{border:2px solid var(--line);border-radius:14px;padding:6px 12px;font-size:22px;font-weight:700;display:flex;justify-content:space-between;cursor:pointer;direction:ltr}
+.fact .a{color:var(--coral)}
+.fact.hide .a{color:transparent;background:var(--line);border-radius:8px;min-width:2.2em}
+.q{font-size:clamp(48px,14vw,76px);font-weight:800;text-align:center;line-height:1.1;margin:6px 0 14px;direction:ltr}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.op{border:0;border-radius:18px;font:inherit;font-size:34px;font-weight:800;min-height:80px;background:light-dark(#e3ecff,#22336a);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 var(--line)}
+.op.good{background:var(--ok);color:#fff}.op.bad{background:var(--coral);color:#fff}
+.op:disabled{cursor:default}
+.msg{text-align:center;min-height:34px;font-size:22px;font-weight:700;margin-top:12px}
+.bar{display:flex;justify-content:space-between;color:var(--soft);font-size:16px}
+.stars{font-size:54px;text-align:center;letter-spacing:6px;color:var(--sun);line-height:1}
+.big{font-size:44px;font-weight:800;text-align:center;margin:8px 0 0}
+.tb.fing{background:#7f77dd;box-shadow:0 5px 0 #534ab7}
+.hands{display:flex;justify-content:center;gap:clamp(3px,1.2vw,8px);direction:ltr;align-items:flex-end;height:150px;margin:6px 0}
+.fg{width:clamp(24px,7.5vw,44px);height:124px;border:0;border-radius:22px 22px 10px 10px;background:light-dark(#ffd9b8,#d9a07a);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:0 0 6px;font:inherit;font-size:15px;font-weight:800;color:#5a3a20;transition:height .35s,background .3s}
+.fg.gap{margin-left:clamp(10px,4vw,26px)}
+.fg.down{height:46px;background:var(--coral);color:#fff}
+.fg.b{background:var(--ok);color:#fff}.fg.a{background:#7f77dd;color:#fff}
+.fg.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.counts{display:flex;justify-content:center;align-items:center;gap:10px;direction:ltr;font-size:26px;font-weight:800;min-height:46px;margin-bottom:10px}
+.cnt{padding:0 16px;border-radius:12px;color:#fff}.cnt.b{background:var(--ok)}.cnt.a{background:#7f77dd}
+.btn[hidden],.tog[hidden]{display:none}
+.nm{width:100%;font:inherit;font-size:24px;font-weight:700;text-align:center;padding:10px 14px;border:3px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);min-height:56px}
+.nm:focus{outline:none;border-color:var(--sun)}
+.err{color:var(--coral);font-size:15px;min-height:22px;margin:6px 0 0;text-align:center}
+.hero{font-size:clamp(34px,9vw,52px);font-weight:800;text-align:center;line-height:1.2;margin:10px 0}
+.help{border:2px dashed var(--line);border-radius:16px;padding:12px;margin:0 0 12px;text-align:center}
+.help h3{margin:0 0 6px;font-size:19px}
+.arr{display:grid;gap:3px;justify-content:center;direction:ltr;margin:8px auto}
+.arr i{width:14px;height:14px;border-radius:3px;background:var(--sun)}
+.arr i.x{background:var(--coral)}
+.mul{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;direction:ltr;margin:6px 0}
+.mul span{padding:2px 10px;border-radius:10px;background:light-dark(#e3ecff,#22336a);font-weight:800;font-size:18px}
+.mul .ok{background:var(--ok);color:#fff}.mul .over{background:var(--coral);color:#fff;text-decoration:line-through}
+.mul .best{outline:3px solid var(--sun);outline-offset:2px}
+.help p{margin:6px 0;font-weight:700;font-size:18px}
+.tb.unit{background:#ff8f3c;box-shadow:0 5px 0 #c96a20}
+.story{font-size:21px;font-weight:700;line-height:1.6;text-align:center;margin:0 0 4px}
+.share{margin:6px 0 12px}
+.grps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:ltr}
+.grp{display:inline-flex;gap:3px;align-items:center;justify-content:center;border:2px solid var(--soft);border-radius:999px;padding:10px 8px;min-width:44px;min-height:86px}
+.stk{display:block;width:6px;height:56px;border-radius:3px;background:var(--ok)}
+.ones{display:grid;grid-template-columns:repeat(2,10px);gap:3px}
+.dot{display:block;width:10px;height:10px;border-radius:50%;border:2px solid var(--ok)}
+.pile{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;direction:ltr;margin-top:10px;padding:8px;border:2px dashed var(--coral);border-radius:16px}
+.pile b{color:var(--coral);margin-right:6px}
+.pile .ones{grid-template-columns:repeat(10,10px)}
+.tb.ld{background:#1d9e9e;box-shadow:0 5px 0 #0f6e6e}
+.tb.lv{background:#1d9e9e;box-shadow:0 5px 0 #0f6e6e;color:#fff;font-size:24px;min-height:64px}
+.st4{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.st4 span{padding:2px 14px;border-radius:999px;background:light-dark(#e3ecff,#22336a);font-size:17px;font-weight:700;color:var(--soft)}
+.st4 .on{background:var(--coral);color:#fff}
+.ldiv{display:grid;direction:ltr;justify-content:center;font-size:clamp(28px,8vw,40px);font-weight:800;margin:4px auto 12px;line-height:1}
+.ldiv span{height:1.3em;display:flex;align-items:center;justify-content:center}
+.ldiv .dd{border-top:4px solid var(--ink)}.ldiv .dd1{border-left:4px solid var(--ink)}
+.ldiv .ul{border-bottom:3px solid var(--soft)}
+.ldiv .qd{color:var(--coral)}.ldiv .dv{color:var(--soft)}.ldiv .p{color:#7f77dd}.ldiv .r{color:var(--ok)}
+.ldiv .hl{background:var(--sun);color:#3a2600;border-radius:6px}
+.tb.dbl{background:#4aa3ff;box-shadow:0 5px 0 #185fa5}
+.chain{display:flex;justify-content:center;align-items:center;gap:6px;direction:ltr;flex-wrap:wrap;margin:6px 0 12px}
+.cb{min-width:56px;padding:2px 10px;border-radius:14px;background:light-dark(#e3ecff,#22336a);font-size:26px;font-weight:800;text-align:center}
+.cb.on{background:var(--sun);color:#3a2600}
+.ar{color:var(--soft);font-size:15px;font-weight:700;white-space:nowrap}
+.blocks{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;direction:ltr;max-width:440px;margin:0 auto 10px}
+.blocks i{width:15px;height:15px;border-radius:4px;background:var(--sun)}
+.blocks i.n{background:var(--coral);animation:pop .4s}
+.tb.five{background:var(--ok);box-shadow:0 5px 0 #1d9e5f}
+.dots{position:relative;display:grid;gap:5px;direction:ltr;max-width:380px;margin:4px auto 14px}
+.drow{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.drow i{display:block;height:clamp(14px,4vw,22px);border-radius:5px;background:var(--sun);transition:opacity .5s,transform .5s}
+.dots.cut .drow i:nth-child(n+6){opacity:.15;transform:translateX(8px)}
+.dots.cut::after{content:'';position:absolute;top:-6px;bottom:-6px;left:calc(50% + 1px);border-left:3px dashed var(--coral)}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){#rocket{transition:none}.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>رحلة جدول الضرب</h1>
+  <div style="display:flex;gap:8px"><button class="tog" id="rename" aria-label="تغيير الاسم" hidden>👤</button><button class="tog" id="digits" aria-label="تبديل شكل الأرقام">١٢٣</button></div>
+</header>
+
+<div class="sky" aria-hidden="true">
+<svg viewBox="0 0 700 190" preserveAspectRatio="xMidYMid slice">
+  <g fill="#fff" opacity=".8">
+    <circle cx="60" cy="30" r="1.6"/><circle cx="140" cy="80" r="1.2"/><circle cx="230" cy="20" r="2"/><circle cx="320" cy="60" r="1.3"/><circle cx="410" cy="25" r="1.6"/><circle cx="470" cy="110" r="1.2"/><circle cx="560" cy="150" r="1.8"/><circle cx="640" cy="40" r="1.3"/><circle cx="100" cy="160" r="1.5"/><circle cx="270" cy="150" r="1.2"/><circle cx="370" cy="170" r="1.6"/>
+  </g>
+  <path d="M630 160 Q 420 175 330 110 T 80 45" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+  <g transform="translate(70 45)">
+    <circle r="34" fill="#ffe9a8"/><circle r="34" fill="#ffc93c" opacity=".55"/>
+    <circle cx="-10" cy="-8" r="6" fill="#e0b040" opacity=".6"/><circle cx="12" cy="10" r="8" fill="#e0b040" opacity=".5"/><circle cx="8" cy="-16" r="4" fill="#e0b040" opacity=".5"/>
+  </g>
+  <g id="rocket" transform="translate(630 160)">
+    <g transform="rotate(-62)">
+      <path d="M-6 20 L0 34 L6 20Z" fill="#ffc93c"/>
+      <path d="M-11 4 L-20 18 L-9 16Z M11 4 L20 18 L9 16Z" fill="#ff6b6b"/>
+      <path d="M0 -26 C 12 -14 12 6 9 18 L-9 18 C -12 6 -12 -14 0 -26Z" fill="#f2f5ff"/>
+      <circle cy="-4" r="5" fill="#4aa3ff" stroke="#0d1a42" stroke-width="2"/>
+    </g>
+  </g>
+</svg>
+</div>
+
+<main class="card" id="app"></main>
+</div>
+
+<script>
+{
+const app=document.getElementById('app');
+const rocket=document.getElementById('rocket');
+const digBtn=document.getElementById('digits');
+const AR='٠١٢٣٤٥٦٧٨٩';
+let arabic=false;
+let stars={},pname='';
+try{stars=JSON.parse(localStorage.getItem('tt-stars')||'{}');arabic=localStorage.getItem('tt-ar')==='1';pname=localStorage.getItem('tt-name')||''}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{try{localStorage.setItem('tt-stars',JSON.stringify(stars));localStorage.setItem('tt-ar',arabic?'1':'0')}catch(e){}};
+const f=n=>arabic?String(n).replace(/\d/g,d=>AR[d]):String(n);
+const tips={
+1:'أي رقم × 1 = الرقم نفسه.',
+2:'×2 يعني نضاعف الرقم: 7×2 = 7+7.',
+3:'نضاعف الرقم ثم نزيده مرة: 7×2=14 ثم +7 = 21.',
+4:'نضاعف مرتين: 6 ← 12 ← 24.',
+5:'نصف ×10، والجواب ينتهي دائماً بـ 0 أو 5.',
+6:'×5 ثم نزيد الرقم مرة: 6×7 = 35+7 = 42.',
+7:'تذكّر 5 6 7 8 ← 56 = 7×8. والباقي تعرفه من الجداول الثانية!',
+8:'نضاعف ثلاث مرات: 3 ← 6 ← 12 ← 24.',
+9:'حيلة الأصابع: افتح 10 أصابع ونزّل الإصبع رقم كذا. اللي قبله عشرات واللي بعده آحاد.',
+10:'نحط صفر جنب الرقم: 7×10 = 70.'
+};
+const cheers=['ممتاز! 🚀','برافو!','بطل!','رائع جداً!','صح عليك!','أحسنت!'];
+let table=null,queue=[],firstTry=0,done=0,total=10,missed=new Set();
+
+function moveRocket(p){
+  // p from 0 to 1 along path, approximated by points
+  const pts=[[630,160],[480,160],[330,110],[200,60],[110,48]];
+  const seg=Math.min(pts.length-2,Math.floor(p*(pts.length-1)));
+  const t=p*(pts.length-1)-seg;
+  const [x1,y1]=pts[seg],[x2,y2]=pts[seg+1];
+  rocket.setAttribute('transform',`translate(${x1+(x2-x1)*t} ${y1+(y2-y1)*t})`);
+}
+
+function starStr(n){return '★'.repeat(n)+'☆'.repeat(3-n)}
+
+function nameScreen(){
+  table='name';moveRocket(0);document.getElementById('rename').hidden=true;
+  app.innerHTML=`<h2 style="text-align:center">أهلاً! وش اسمك؟ 👋</h2>
+  <p class="sub" style="text-align:center">اكتب اسمك عشان نبدأ الرحلة للقمر</p>
+  <form id="nf" novalidate><input class="nm" id="nmi" maxlength="20" autocomplete="off" placeholder="اسمك هنا" value="${esc(pname)}">
+  <p class="err" id="nerr"></p>
+  <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" type="submit">يلا نبدأ 🚀</button></div></form>`;
+  const inp=document.getElementById('nmi');
+  inp.addEventListener('input',()=>{document.getElementById('nerr').textContent=''});
+  document.getElementById('nf').addEventListener('submit',e=>{
+    e.preventDefault();const v=inp.value.trim();
+    if(!v){document.getElementById('nerr').textContent='اكتب اسمك أول';inp.focus();return}
+    pname=v;try{localStorage.setItem('tt-name',v)}catch(err){}
+    greet();
+  });
+  try{inp.focus()}catch(e){}
+}
+function greet(){
+  table='greet';moveRocket(1);document.getElementById('rename').hidden=false;
+  app.innerHTML=`<div class="stars pop">★★★</div><p class="hero">أنت بطل يا ${esc(pname)}! 🌟</p>
+  <p class="sub" style="text-align:center">يلا نوصّل الصاروخ للقمر سوا</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="back">ابدأ 🚀</button></div>`;
+}
+function home(){
+  table=null;moveRocket(0);document.getElementById('rename').hidden=!pname;
+  const btns=[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="tb" data-t="${n}" aria-label="جدول ${n}">${f(n)}<small>${starStr(stars[n]||0)}</small></button>`).join('');
+  app.innerHTML=`<h2>${pname?`أهلاً يا ${esc(pname)} 👋 اختر الجدول`:'اختر الجدول'}</h2><p class="sub">${pname?`أنت بطل يا ${esc(pname)}! `:''}جمّع ${f(3)} نجوم في كل جدول ووصّل الصاروخ للقمر</p>
+  <div class="grid">${btns}<button class="tb mix" data-t="mix">تحدي مختلط<small>${starStr(stars.mix||0)}</small></button><button class="tb mix fing" data-t="fingers">لعبة أصابع الـ ${f(9)} ✋<small>${starStr(stars.f9||0)}</small></button><button class="tb mix five" data-t="five">لعبة نص الـ ${f(10)} ✂️<small>${starStr(stars.f5||0)}</small></button><button class="tb mix dbl" data-t="double">لعبة المضاعفة ${f(4)} و ${f(8)} 🔁<small>${starStr(stars.f2||0)}</small></button><button class="tb mix ld" data-t="long">القسمة المطولة ➗<small>${starStr(stars.ld||0)}</small></button><button class="tb mix unit" data-t="unit">دروس الملزمة (الوحدة ${f(5)}) 📘</button></div>`;
+}
+
+function learn(n){
+  table=n;
+  const facts=[1,2,3,4,5,6,7,8,9,10].map(i=>`<div class="fact" role="button" tabindex="0"><span>${f(n)} × ${f(i)}</span><span class="a">${f(n*i)}</span></div>`).join('');
+  app.innerHTML=`<h2>جدول ${f(n)}</h2>
+  <div class="tip">💡 ${tips[n].replace(/\d+/g,m=>f(m))}</div>
+  <p class="sub">اضغط "خبّي الأجوبة" وجرّب تتذكرها، اضغط على أي سطر عشان تشوف جوابه.</p>
+  <div class="facts" id="facts">${facts}</div>
+  <div class="row"><button class="btn" id="go">ابدأ التحدي 🚀</button>${n===9?'<button class="btn alt" id="fing">لعبة الأصابع ✋</button>':''}${n===5?'<button class="btn alt" id="five">لعبة القص ✂️</button>':''}${n===4||n===8?'<button class="btn alt" id="dbl">لعبة المضاعفة 🔁</button>':''}<button class="btn alt" id="hide">خبّي الأجوبة</button><button class="btn alt" id="back">رجوع</button></div>`;
+}
+
+function makeQ(a,b){return {a,b}}
+function start(n){
+  table=n;done=0;firstTry=0;missed=new Set();
+  const qs=[];
+  if(n==='mix'){
+    while(qs.length<total){const a=2+Math.floor(Math.random()*9),b=1+Math.floor(Math.random()*10);if(!qs.some(q=>q.a===a&&q.b===b))qs.push(makeQ(a,b))}
+  }else{
+    const bs=[1,2,3,4,5,6,7,8,9,10].sort(()=>Math.random()-.5);
+    bs.forEach(b=>qs.push(Math.random()<.5?makeQ(n,b):makeQ(b,n)));
+  }
+  queue=qs;moveRocket(0);ask();
+}
+
+function options(ans,a,b){
+  const s=new Set([ans]);
+  const near=[ans+a,ans-a,ans+b,ans-b,ans+1,ans-1,ans+10,ans-10].filter(x=>x>0&&x!==ans);
+  near.sort(()=>Math.random()-.5);
+  for(const x of near){if(s.size>=4)break;s.add(x)}
+  while(s.size<4)s.add(1+Math.floor(Math.random()*100));
+  return [...s].sort(()=>Math.random()-.5);
+}
+
+function ask(){
+  if(!queue.length)return finish();
+  const q=queue[0],ans=q.a*q.b;
+  const opts=options(ans,q.a,q.b);
+  app.innerHTML=`<div class="bar"><span>${table==='mix'?'تحدي مختلط':'جدول '+f(table)}</span><span>${f(done)} / ${f(total)}</span></div>
+  <div class="q">${f(q.a)} × ${f(q.b)}</div>
+  <div class="opts">${opts.map(o=>`<button class="op" data-v="${o}">${f(o)}</button>`).join('')}</div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="row"><button class="btn alt" id="quit">إنهاء</button></div>`;
+}
+
+function answer(btn){
+  const q=queue[0],ans=q.a*q.b,v=+btn.dataset.v;
+  const all=app.querySelectorAll('.op');
+  const msg=document.getElementById('msg');
+  const key=q.a+'x'+q.b;
+  if(v===ans){
+    all.forEach(b=>b.disabled=true);
+    btn.classList.add('good','pop');
+    if(!missed.has(key)){firstTry++;}
+    done++;queue.shift();
+    msg.textContent=cheers[Math.floor(Math.random()*cheers.length)];
+    moveRocket(done/total);
+    setTimeout(ask,850);
+  }else{
+    btn.classList.add('bad');btn.disabled=true;
+    if(!missed.has(key)){
+      missed.add(key);
+      msg.textContent=`قريب! فكّر مرة ثانية 💪`;
+    }
+    if(app.querySelectorAll('.op.bad').length>=2){
+      all.forEach(b=>{b.disabled=true;if(+b.dataset.v===ans)b.classList.add('good')});
+      msg.textContent=`الجواب: ${f(q.a)} × ${f(q.b)} = ${f(ans)}`;
+      // re-ask later without counting it toward progress
+      queue.push(queue.shift());
+      setTimeout(ask,1800);
+    }
+  }
+}
+
+function finish(){
+  const T=table==='ld'?lTotal:table==='g'?G.probs.length:total,r=firstTry/T;
+  const s=r>=.9?3:r>=.7?2:r>=.5?1:0;
+  const sk=table==='g'?G.key+(G.hw?'h':'r'):table;
+  if(s>(stars[sk]||0)){stars[sk]=s;save()}
+  moveRocket(1);
+  const words=['يبي لك تدريب شوي، تقدر!','بداية حلوة!','شغل ممتاز!','وصلت القمر! أنت بطل 🌙'];
+  app.innerHTML=`<div class="stars pop">${starStr(s)}</div>
+  <p class="big">${words[s]}</p>
+  ${pname?`<p class="hero" style="font-size:clamp(26px,7vw,36px)">أنت بطل يا ${esc(pname)}! 🌟</p>`:''}
+  <p class="sub" style="text-align:center">${table==='ld'?'حليت بدون غلط':'جاوبت صح من أول مرة'} ${f(firstTry)} من ${f(T)}</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="again">مرة ثانية</button>${typeof table==='number'?'<button class="btn alt" id="study">راجع الجدول</button>':''}<button class="btn alt" id="back">الجداول</button></div>`;
+}
+
+let fOrder=[],fRound=0,fN=0,fPhase='tap',fMiss=false;
+function startFingers(){
+  table='f9';fOrder=[1,2,3,4,5,6,7,8,9,10].sort(()=>Math.random()-.5);fRound=0;firstTry=0;moveRocket(0);fAsk();
+}
+function fAsk(){
+  if(fRound>=total)return finish();
+  fN=fOrder[fRound];fPhase='tap';fMiss=false;
+  const fingers=[1,2,3,4,5,6,7,8,9,10].map(i=>`<button class="fg${i===6?' gap':''}" data-f="${i}" aria-label="إصبع ${i}">${f(i)}</button>`).join('');
+  app.innerHTML=`<div class="bar"><span>لعبة أصابع الـ ${f(9)}</span><span>${f(fRound)} / ${f(total)}</span></div>
+  <div class="q">${f(9)} × ${f(fN)}</div>
+  <p class="sub" id="ins" style="text-align:center;font-size:20px">نزّل الإصبع رقم ${f(fN)} 👇</p>
+  <div class="hands">${fingers}</div>
+  <div class="counts" id="counts"></div>
+  <div class="opts" id="fopts"></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="row"><button class="btn alt" id="hint" hidden>ساعدني</button><button class="btn alt" id="quit">إنهاء</button></div>`;
+}
+function showCounts(withAns){
+  const c=document.getElementById('counts');
+  c.innerHTML=`<span class="cnt b">${f(fN-1)}</span><span class="cnt a">${f(10-fN)}</span>${withAns?`<span>= ${f(9*fN)}</span>`:''}`;
+}
+function fTap(btn){
+  if(fPhase!=='tap')return;
+  const k=+btn.dataset.f,msg=document.getElementById('msg');
+  if(k!==fN){
+    fMiss=true;btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');
+    msg.textContent=`هذا الإصبع رقم ${f(k)}، عدّ من اليسار لين توصل ${f(fN)}`;return;
+  }
+  fPhase='pick';msg.textContent='';
+  app.querySelectorAll('.fg').forEach(b=>{const i=+b.dataset.f;b.classList.add(i<k?'b':i===k?'down':'a')});
+  document.getElementById('ins').innerHTML=`عدّ <b style="color:var(--ok)">الأخضر</b> قبل النازل، و<b style="color:#7f77dd">البنفسجي</b> بعده، وحطهم جنب بعض`;
+  const ans=9*fN,s=new Set([ans]);
+  const rev=+String(ans).padStart(2,'0').split('').reverse().join('');
+  [rev,ans+9,ans-9,ans+1,ans-1,ans+10].forEach(x=>{if(s.size<4&&x>0&&x!==ans)s.add(x)});
+  document.getElementById('fopts').innerHTML=[...s].sort(()=>Math.random()-.5).map(o=>`<button class="op" data-fv="${o}">${f(o)}</button>`).join('');
+  document.getElementById('hint').hidden=false;
+}
+function fPick(btn){
+  const ans=9*fN,v=+btn.dataset.fv,msg=document.getElementById('msg');
+  if(v===ans){
+    app.querySelectorAll('.op').forEach(b=>b.disabled=true);
+    btn.classList.add('good','pop');
+    if(!fMiss)firstTry++;
+    fRound++;moveRocket(fRound/total);showCounts(true);
+    msg.textContent=cheers[Math.floor(Math.random()*cheers.length)];
+    setTimeout(fAsk,1500);
+  }else{
+    fMiss=true;btn.classList.add('bad');btn.disabled=true;showCounts(false);
+    msg.textContent='شوف الرقمين تحت الأصابع وحطهم جنب بعض 💪';
+  }
+}
+
+let vOrder=[],vRound=0,vN=0,vStage=1,vMiss=false;
+function startFive(){
+  table='f5';vOrder=[1,2,3,4,5,6,7,8,9,10].sort(()=>Math.random()-.5);vRound=0;firstTry=0;moveRocket(0);vAsk();
+}
+function vOpts(ans,cands,extra){
+  const s=new Set([ans]);
+  [...cands,...extra].forEach(x=>{if(s.size<4&&x>0&&x!==ans)s.add(x)});
+  document.getElementById('vopts').innerHTML=[...s].sort(()=>Math.random()-.5).map(o=>`<button class="op" data-vv="${o}">${f(o)}</button>`).join('');
+}
+function vAsk(){
+  if(vRound>=total)return finish();
+  vN=vOrder[vRound];vStage=1;vMiss=false;
+  const rows=Array.from({length:vN},()=>`<div class="drow">${'<i></i>'.repeat(10)}</div>`).join('');
+  app.innerHTML=`<div class="bar"><span>لعبة نص الـ ${f(10)}</span><span>${f(vRound)} / ${f(total)}</span></div>
+  <div class="q" id="vq">${f(vN)} × ${f(5)}</div>
+  <p class="sub" id="ins" style="text-align:center;font-size:20px">أول شي: كل سطر فيه ${f(10)} مربعات. كم ${f(vN)} × ${f(10)}؟</p>
+  <div class="dots" id="dots">${rows}</div>
+  <div class="opts" id="vopts"></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="row" style="justify-content:center"><button class="btn" id="cut" hidden>قصّ بالنص ✂️</button><button class="btn alt" id="quit">إنهاء</button></div>`;
+  const a=vN*10;vOpts(a,[vN+10,a+10,a-10],[a*10,a+20]);
+}
+function vCut(){
+  document.getElementById('dots').classList.add('cut');
+  document.getElementById('cut').hidden=true;
+  vStage=2;
+  document.getElementById('vq').textContent=`${f(vN)} × ${f(5)} = نص ${f(vN*10)}`;
+  document.getElementById('ins').textContent='بقى نص المربعات بس. كم صاروا؟';
+  document.getElementById('msg').textContent='';
+  const a=vN*5;vOpts(a,[a+5,a-5,a+2],[vN*10,a+10,a+15]);
+}
+function vPick(btn){
+  const v=+btn.dataset.vv,ans=vStage===1?vN*10:vN*5,msg=document.getElementById('msg');
+  if(v===ans){
+    app.querySelectorAll('.op').forEach(b=>b.disabled=true);
+    btn.classList.add('good','pop');
+    if(vStage===1){
+      msg.textContent=`صح! نحط صفر جنب ${f(vN)} = ${f(ans)}`;
+      document.getElementById('ins').textContent='الحين قصّ كل سطر بالنص ✂️';
+      setTimeout(()=>{document.getElementById('vopts').innerHTML='';document.getElementById('cut').hidden=false},700);
+    }else{
+      if(!vMiss)firstTry++;
+      vRound++;moveRocket(vRound/total);
+      msg.textContent=`${f(vN)} × ${f(5)} = ${f(ans)} 🎉 شفت؟ ينتهي بـ ${f(ans%10)}`;
+      setTimeout(vAsk,1800);
+    }
+  }else{
+    vMiss=true;btn.classList.add('bad');btn.disabled=true;
+    if(vStage===1)msg.textContent=`كل سطر ${f(10)}، وعندنا ${f(vN)} سطور. حط صفر جنب ${f(vN)}`;
+    else if(v%5!==0)msg.textContent=`تذكّر: جواب ×${f(5)} ينتهي دايماً بـ ${f(0)} أو ${f(5)}`;
+    else msg.textContent=`نص ${f(vN*10)} يعني نقسمه على اثنين`;
+  }
+}
+
+let dQs=[],dRound=0,dM=4,dN=1,dCur=1,dStep=0,dMiss=false;
+function startDouble(){
+  table='f2';const seen=new Set();dQs=[];
+  while(dQs.length<total){const m=dQs.length%2?8:4,n=1+Math.floor(Math.random()*10),k=m+'x'+n;if(!seen.has(k)){seen.add(k);dQs.push([m,n])}}
+  dQs.sort(()=>Math.random()-.5);dRound=0;firstTry=0;moveRocket(0);dAsk();
+}
+function dChain(){
+  const steps=dM===4?2:3;let v=dN,h=`<span class="cb on">${f(v)}</span>`;
+  for(let i=1;i<=steps;i++){v*=2;h+=`<span class="ar">×${f(2)} →</span><span class="cb${i<=dStep?' on':''}">${i<=dStep?f(v):'?'}</span>`}
+  return h;
+}
+function dBlocks(newFrom){return Array.from({length:dCur},(_,i)=>`<i class="${newFrom!=null&&i>=newFrom?'n':''}"></i>`).join('')}
+function dAsk(){
+  if(dRound>=total)return finish();
+  [dM,dN]=dQs[dRound];dCur=dN;dStep=0;dMiss=false;
+  app.innerHTML=`<div class="bar"><span>لعبة المضاعفة</span><span>${f(dRound)} / ${f(total)}</span></div>
+  <div class="q">${f(dM)} × ${f(dN)}</div>
+  <p class="sub" style="text-align:center;font-size:20px">${dM===4?`×${f(4)} يعني نضاعف مرتين`:`×${f(8)} يعني نضاعف ثلاث مرات`}</p>
+  <div class="chain" id="chain">${dChain()}</div>
+  <div class="blocks" id="blocks">${dBlocks()}</div>
+  <p id="ins" style="text-align:center;font-size:22px;font-weight:700;margin:6px 0 12px"></p>
+  <div class="opts" id="dopts"></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="row"><button class="btn alt" id="quit">إنهاء</button></div>`;
+  dStepAsk();
+}
+function dStepAsk(){
+  const ans=dCur*2,s=new Set([ans]);
+  document.getElementById('ins').textContent=`ضاعف ${f(dCur)}: كم ${f(dCur)} + ${f(dCur)}؟`;
+  [dCur+2,ans+2,ans-2,ans+4,dCur*3,ans+10].forEach(x=>{if(s.size<4&&x>0&&x!==ans)s.add(x)});
+  document.getElementById('dopts').innerHTML=[...s].sort(()=>Math.random()-.5).map(o=>`<button class="op" data-dv="${o}">${f(o)}</button>`).join('');
+}
+function dPick(btn){
+  const ans=dCur*2,v=+btn.dataset.dv,msg=document.getElementById('msg');
+  if(v===ans){
+    app.querySelectorAll('.op').forEach(b=>b.disabled=true);
+    btn.classList.add('good','pop');
+    const old=dCur;dCur=ans;dStep++;
+    document.getElementById('chain').innerHTML=dChain();
+    document.getElementById('blocks').innerHTML=dBlocks(old);
+    if(dStep<(dM===4?2:3)){
+      msg.textContent='صح! كمّل 👏';
+      setTimeout(()=>{msg.textContent='';dStepAsk()},900);
+    }else{
+      if(!dMiss)firstTry++;
+      dRound++;moveRocket(dRound/total);
+      document.getElementById('ins').textContent='';
+      setTimeout(()=>{document.getElementById('dopts').innerHTML=''},500);
+      msg.textContent=`${f(dM)} × ${f(dN)} = ${f(ans)} 🎉`;
+      setTimeout(dAsk,1900);
+    }
+  }else{
+    dMiss=true;btn.classList.add('bad');btn.disabled=true;
+    msg.textContent=`المضاعفة يعني نجمع الرقم على نفسه: ${f(dCur)} + ${f(dCur)}`;
+  }
+}
+
+const fmtN=n=>f(String(n).replace(/\B(?=(\d{3})+$)/g,' '));
+const shuf=a=>a.sort(()=>Math.random()-.5);
+function numOpts(ans,c){
+  const s=new Set([ans]);
+  c.forEach(x=>{if(s.size<4&&Number.isInteger(x)&&x>=0&&x!==ans)s.add(x)});
+  for(let k=1;s.size<4;k++)s.add(ans+k);
+  return shuf([...s]);
+}
+function mk1([dvd,div]){
+  let a=dvd,z=0;
+  while(a%10===0&&(a/10)%div===0&&a/10>=div){a/=10;z++}
+  const q1=a/div,Q=dvd/div;
+  const steps=[{q:`الحقيقة الأساسية: ${f(a)} ÷ ${f(div)} = ؟`,ans:q1,opts:numOpts(q1,[q1+1,q1-1,q1+2]),wrong:v=>`فكّر بجدول الضرب: ${f(div)} × ${f(v)} = ${f(div*v)}`}];
+  if(z)steps.push({q:`نرجّع ${z===1?'الصفر':`الأصفار (${f(z)})`}: ${fmtN(dvd)} ÷ ${f(div)} = ؟`,ans:Q,opts:numOpts(Q,[q1*10**(z+1),q1*10**(z-1),Q+10**z]),wrong:()=>`${f(q1)} ونحط جنبه ${f(z)} ${z===1?'صفر':'أصفار'}`});
+  return {head:`<div class="q">${fmtN(dvd)} ÷ ${f(div)}</div>`,steps,end:`${fmtN(dvd)} ÷ ${f(div)} = ${fmtN(Q)} 🎉`};
+}
+function mk2([dvd,div]){
+  let c=Math.round(dvd/(div*10))*div*10;if(c===0)c=div*10;
+  const r10=Math.round(dvd/10)*10,e=c/div;
+  const cands=[c+div*10,c-div*10,r10%div?r10:r10+10,Math.round(dvd/100)*100].filter(x=>x>0);
+  return {head:`<div class="q">${f(dvd)} ÷ ${f(div)} ≈ ؟</div>`,steps:[
+    {q:`نبي عدد قريب من ${f(dvd)} ينقسم بسهولة على ${f(div)}. أي واحد؟`,ans:c,opts:numOpts(c,cands),wrong:v=>v%div?`${f(v)} ما ينقسم على ${f(div)} بسهولة`:`${f(v)} بعيد عن ${f(dvd)}، فيه عدد أقرب`},
+    {q:`${f(c)} ÷ ${f(div)} = ؟`,ans:e,opts:numOpts(e,[e+10,e-1,e+1,e*10]),wrong:()=>`استعمل الحقيقة الأساسية: ${f(c/10)} ÷ ${f(div)} = ${f(c/10/div)}، وبعدين نرجّع الصفر`}
+  ],end:`إذن ${f(dvd)} ÷ ${f(div)} ≈ ${f(e)} تقريباً ✔️`};
+}
+const EXPL={ignore:'الباقي ما يكفي يكمّل واحد كامل، فنتجاهله',rem:'السؤال عن اللي تبقى، يعني الجواب هو الباقي',up:'اللي تبقى يحتاج مكان بعد، فنضيف واحد'};
+function mk4(it){
+  const st=!Array.isArray(it),n=st?it.n:it[0],d=st?it.d:it[1],q=Math.floor(n/d),r=n%d;
+  const steps=[
+    {q:`كم مرة ${f(d)} في ${f(n)}؟ (ناتج القسمة)`,ans:q,opts:numOpts(q,[q+1,q-1,q+2]),wrong:v=>d*v>n?`${f(d)} × ${f(v)} = ${f(d*v)}، أكبر من ${f(n)}`:`${f(d)} × ${f(v)} = ${f(d*v)}، يبقى كثير. جرّب أكبر`},
+    {q:`${f(q)} × ${f(d)} = ${f(q*d)}. كم الباقي؟`,ans:r,opts:numOpts(r,[r+1,r-1,d,r+d]),wrong:v=>v>=d?`الباقي لازم يكون أصغر من ${f(d)}`:`احسب: ${f(n)} − ${f(q*d)}`}
+  ];
+  if(!st)return {head:`<div class="q">${f(n)} ÷ ${f(d)}</div>`,steps,end:`${f(n)} ÷ ${f(d)} = ${f(q)} R${f(r)} 🎉`};
+  const ans=it.t==='ignore'?q:it.t==='rem'?r:q+1;
+  steps.push({q:'الحين: وش جواب السؤال؟',ans,opts:shuf([...new Set([q,r,q+1])]),wrong:()=>EXPL[it.t]});
+  return {head:`<p class="story">${f(it.s)}</p><div class="q" style="font-size:40px">${f(n)} ÷ ${f(d)}</div>`,steps,end:`${EXPL[it.t]}. الجواب ${f(ans)} 🎉`};
+}
+function mk5([dvd,div]){
+  const T=Math.floor(dvd/10),O=dvd%10,t=Math.floor(T/div),tr=T%div,ones=tr*10+O,o=Math.floor(ones/div),r=ones%div,Q=t*10+o;
+  const inner=(a,b)=>'<i class="stk"></i>'.repeat(a)+(b?`<span class="ones">${'<i class="dot"></i>'.repeat(b)}</span>`:'');
+  const S=(gt,go,pt,po)=>`<div class="share"><div class="grps">${`<div class="grp">${inner(gt,go)}</div>`.repeat(div)}</div>${pt||po?`<div class="pile"><b>برا</b>${inner(pt,po)}</div>`:''}</div>`;
+  const vis=[S(0,0,T,O)],steps=[{q:`عندنا ${f(T)} عشرات و ${f(O)} آحاد. نوزّع العشرات على ${f(div)} مجموعات: كم عشرة لكل مجموعة؟`,ans:t,opts:numOpts(t,[t+1,t-1,t+2]),wrong:v=>`${f(div)} × ${f(v)} = ${f(div*v)}${div*v>T?`، أكثر من ${f(T)}`:''}`}];
+  if(tr){vis.push(S(t,0,tr,O));steps.push({q:`تبقى ${f(tr)} ${tr===1?'عشرة':'عشرات'}. نفكها لآحاد: كم آحاد صار عندنا؟`,ans:ones,opts:numOpts(ones,[ones+10,ones-10,tr+O,ones+1]),wrong:()=>`كل عشرة = ${f(10)} آحاد: ${f(tr*10)} + ${f(O)}`})}
+  vis.push(S(t,0,0,ones));steps.push({q:`نوزّع ${f(ones)} آحاد على ${f(div)} مجموعات: كم واحد لكل مجموعة؟`,ans:o,opts:numOpts(o,[o+1,o-1,o+2]),wrong:v=>`${f(div)} × ${f(v)} = ${f(div*v)}`});
+  if(r){vis.push(S(t,o,0,r));steps.push({q:'كم واحد تبقى برا المجموعات؟ (الباقي)',ans:r,opts:numOpts(r,[r+1,r-1,r+2]),wrong:()=>'عدّ النقاط اللي برا'})}
+  vis.push(S(t,o,0,r));
+  return {head:`<div class="q" style="font-size:44px">${f(dvd)} ÷ ${f(div)}</div>`,vis,steps,end:`كل مجموعة فيها ${f(t)} عشرات و ${f(o)} آحاد = ${f(Q)}، يعني ${f(dvd)} ÷ ${f(div)} = ${f(Q)}${r?` R${f(r)}`:''} 🎉`};
+}
+const TPL={ignore:(n,d)=>`عند سارة ${n} وردة، تحط ${d} ورود في كل مزهرية. كم مزهرية تمتلئ بالكامل؟`,rem:(n,d)=>`عند أحمد ${n} قلم، يحط ${d} أقلام في كل علبة. كم قلم يبقى برا العلب؟`,up:(n,d)=>`${n} طالب رايحين رحلة، وكل باص صغير يشيل ${d} طلاب. كم باص نحتاج عشان يروحون كلهم؟`};
+const LESSONS={
+  g1:{t:'5-1 القسمة الذهنية',d:'نحل الحقيقة الأساسية أول، وبعدين نرجّع الأصفار.',mk:mk1,
+    hw:[[25,5],[250,5],[2500,5],[14,2],[140,2],[1400,2],[30,5],[300,5],[3000,5],[16,4],[160,4],[1600,4],[120,6],[720,9],[200,4],[2800,7],[5000,5],[240,8],[3600,4],[1600,2],[4200,7],[640,8],[2000,5],[320,8],[810,9],[270,3],[1200,2],[300,6]],
+    rnd:()=>{const d=2+rnd(8);return [d*(1+rnd(9))*10**(1+rnd(3)),d]}},
+  g2:{t:'5-2 تقدير ناتج القسمة',d:'نختار عدد قريب ينقسم بسهولة (أعداد متناغمة)، وبعدين نقسم.',mk:mk2,
+    hw:[[165,4],[35,4],[715,9],[490,8],[512,5],[652,8],[790,9],[200,7],[311,6],[162,2],[418,6],[554,7],[92,3],[351,7],[497,5],[61,2],[202,2],[153,3],[98,9],[174,9]],
+    rnd:()=>[100+rnd(900),2+rnd(8)]},
+  g4:{t:'5-4 تفسير باقي القسمة',d:'نلقى ناتج القسمة والباقي، وفي القصص نقرر: نتجاهل الباقي، أو هو الجواب، أو نضيف واحد.',mk:mk4,
+    hw:[[66,5],[94,6],[29,9],[46,8],
+      {n:77,d:3,s:'77 تفاحة، نحط 3 تفاحات في كل كيس. ما عدد التفاح اللي يبقى خارج الأكياس؟',t:'rem'},
+      {n:71,d:5,s:'71 بطاقة، نحط 5 بطاقات في كل صندوق. ما عدد الصناديق اللازمة لوضع كل البطاقات؟',t:'up'},
+      [18,4],[22,6],[31,8],[32,9],
+      {n:59,d:3,s:'عند خالد 59 بطاقة كرة قدم، يحط 3 بطاقات في كل صفحة. كم صفحة يقدر يملأها بالكامل؟',t:'ignore'},
+      {n:55,d:4,s:'55 بطاقة كرة سلة، 4 بطاقات في كل صفحة. كم بطاقة في الصفحة الأخيرة؟',t:'rem'},
+      {n:84,d:5,s:'84 ملصقاً، 5 ملصقات في كل صفحة. كم صفحة تم استعمالها؟',t:'up'}],
+    rnd:()=>{const d=3+rnd(7);let n;do{n=20+rnd(80)}while(n%d===0);const k=rnd(4);if(k===3)return [n,d];const t=['ignore','rem','up'][k];return {n,d,s:TPL[t](n,d),t}}},
+  g5:{t:'5-5 القسمة كمشاركة',d:'نوزّع العشرات (العيدان) أول، ونفك اللي يبقى لآحاد (النقاط)، وبعدين نوزّع الآحاد.',mk:mk5,
+    hw:[[66,4],[136,4],[131,5],[76,3],[140,6],[95,2],[96,8],[51,2],[71,3],[176,4],[46,3],[65,4]],
+    rnd:()=>{const d=2+rnd(5);return [(d+rnd(10-d))*10+rnd(10),d]}}
+};
+let G=null,uKey=null;
+function unitMenu(){
+  table='unit';moveRocket(0);
+  app.innerHTML=`<h2>دروس الملزمة 📘</h2><p class="sub">الوحدة ${f(5)}: القسمة. كل درس فيه أسئلة الواجب نفسها وتدريب جديد.</p>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr)">${Object.keys(LESSONS).map(k=>`<button class="tb lv" data-u="${k}" style="background:#ff8f3c;box-shadow:0 5px 0 #c96a20">${f(LESSONS[k].t)}</button>`).join('')}<button class="tb lv" data-t="long">${f('5-8')} القسمة المطولة</button></div>
+  <div class="row"><button class="btn alt" id="back">رجوع</button></div>`;
+}
+function lessonMenu(k){
+  table='unitL';uKey=k;const Ls=LESSONS[k];
+  app.innerHTML=`<h2>${f(Ls.t)}</h2><p class="sub">${Ls.d}</p>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr)">
+  <button class="tb lv" data-gh="1" style="background:var(--coral);box-shadow:0 5px 0 #c94545">أسئلة الواجب ✏️ (${f(Ls.hw.length)})<small>${starStr(stars[k+'h']||0)}</small></button>
+  <button class="tb lv" data-gh="0">تدريب جديد (${f(8)})<small>${starStr(stars[k+'r']||0)}</small></button></div>
+  <div class="row"><button class="btn alt" id="unitback">رجوع</button></div>`;
+}
+function gStart(k,hw){
+  table='g';const Ls=LESSONS[k],items=hw?Ls.hw:Array.from({length:8},()=>Ls.rnd());
+  G={key:k,hw,items,probs:items.map(Ls.mk),i:0,s:0,miss:false};firstTry=0;moveRocket(0);gRender();
+}
+function gRender(note){
+  if(G.i>=G.probs.length)return finish();
+  const p=G.probs[G.i],done=G.s>=p.steps.length,st=p.steps[G.s];
+  const vis=p.vis?p.vis[Math.min(G.s,p.vis.length-1)]:'';
+  app.innerHTML=`<div class="bar"><span>${f(LESSONS[G.key].t)}</span><span>${f(G.i)} / ${f(G.probs.length)}</span></div>
+  ${p.head}${vis}
+  <p style="text-align:center;font-size:21px;font-weight:700;margin:4px 0 12px">${done?p.end:st.q}</p>
+  <div class="opts">${done?'':st.opts.map((o,x)=>`<button class="op" data-go="${x}">${typeof o==='number'?f(o):o}</button>`).join('')}</div>
+  <div class="msg" id="msg" aria-live="polite">${note||''}</div>
+  <div class="row"><button class="btn alt" id="quit">إنهاء</button></div>`;
+}
+function gPick(btn){
+  const p=G.probs[G.i],st=p.steps[G.s],v=st.opts[+btn.dataset.go];
+  if(v===st.ans){
+    G.s++;
+    if(G.s>=p.steps.length){
+      if(!G.miss)firstTry++;
+      moveRocket((G.i+1)/G.probs.length);gRender();
+      setTimeout(()=>{G.i++;G.s=0;G.miss=false;gRender()},2800);
+    }else gRender('صح 👏');
+  }else{
+    G.miss=true;btn.classList.add('bad');btn.disabled=true;
+    document.getElementById('msg').textContent=st.wrong(v);
+  }
+}
+
+const PH=['div','mul','sub','down'];
+const rnd=n=>Math.floor(Math.random()*n);
+let L=null,lLevel=1,lRound=0,lMiss=false;
+function longMenu(){
+  table='ldm';moveRocket(0);
+  const lv=[[1,'سهل','مثل 84 ÷ 4'],[2,'متوسط','مثل 96 ÷ 4'],[3,'صعب','مثل 156 ÷ 4'],[4,'فيه باقي','مثل 179 ÷ 4'],[5,'أسئلة الواجب ✏️','4 مسائل']];
+  app.innerHTML=`<h2>القسمة المطولة ➗</h2><p class="sub">نمشي خطوة خطوة: أقسم، أضرب، أطرح، أنزّل. وكل مرة نعيد نفس الخطوات.</p>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr)">${lv.map(([l,w,e])=>`<button class="tb lv" data-l="${l}"${l===5?' style="background:var(--coral);box-shadow:0 5px 0 #c94545"':''}>${w} <span style="font-size:18px">(${f(e)})</span></button>`).join('')}</div>
+  <div class="row"><button class="btn alt" id="back">رجوع</button></div>`;
+}
+const HW=[[334,4],[148,6],[948,7],[179,4]];
+let lTotal=5;
+function lMake(level){
+  let div,dvd;
+  if(level===5){[dvd,div]=HW[lRound]}
+  else if(level===4){div=2+rnd(8);do{dvd=100+rnd(900)}while(dvd%div===0)}
+  else if(level===1){let t,u;div=2+rnd(4);do{t=1+rnd(9);u=rnd(10)}while(div*t>9||div*u>9);dvd=div*t*10+div*u}
+  else if(level===2){div=2+rnd(8);const hi=Math.floor(99/div);dvd=div*(10+rnd(hi-9))}
+  else{div=2+rnd(8);const lo=Math.ceil(100/div),hi=Math.floor(999/div);dvd=div*(lo+rnd(hi-lo+1))}
+  const digits=String(dvd).split('').map(Number),steps=[];
+  let i=0,cur=digits[0];
+  while(cur<div&&i<digits.length-1){i++;cur=cur*10+digits[i]}
+  while(true){
+    const q=Math.floor(cur/div),prod=q*div,rem=cur-prod;
+    steps.push({i,cur,q,prod,rem});
+    i++;if(i>=digits.length)break;
+    cur=rem*10+digits[i];
+  }
+  return {div,dvd,digits,steps,k:0,phase:'div',help:false,hk:1};
+}
+function lP(){return L.phase==='done'?4:PH.indexOf(L.phase)}
+function curW(j){return j===0?L.steps[0].i+1:String(L.steps[j-1].rem).length+1}
+function lGrid(){
+  const {div,digits,steps,k}=L,P=lP(),C=digits.length+1;
+  const blank=()=>Array.from({length:C},()=>({t:'',c:''}));
+  const put=(row,str,end,cls)=>{str=String(str);for(let x=0;x<str.length;x++){const col=end-str.length+1+x;if(col>=0&&col<C)row[col]={t:str[x],c:cls}}};
+  const rows=[],qr=blank();
+  steps.forEach((st,j)=>{if(j<k||(j===k&&P>=1))put(qr,st.q,st.i+1,'qd')});
+  rows.push(qr);
+  const dr=blank();dr[0]={t:String(div),c:'dv'};
+  digits.forEach((d,x)=>dr[x+1]={t:String(d),c:'dd'+(x===0?' dd1':'')});
+  rows.push(dr);
+  for(let j=0;j<=k;j++){
+    const st=steps[j],w=curW(j);
+    if(j===k&&P===0){const tr=rows[rows.length-1];for(let c=st.i+2-w;c<=st.i+1;c++)if(tr[c])tr[c].c+=' hl'}
+    if(j<k||P>=2){
+      const pr=blank(),ww=Math.max(String(st.prod).length,w);
+      put(pr,st.prod,st.i+1,'p');
+      const mc=st.i+1-ww;if(mc>=0)pr[mc]={t:'−',c:'p'};
+      for(let c=st.i+2-ww;c<=st.i+1;c++)pr[c].c+=' ul';
+      rows.push(pr);
+    }
+    if(j<k||P>=3){
+      const rr=blank();put(rr,st.rem,st.i+1,'r');
+      if(j<k)rr[st.i+2]={t:String(digits[st.i+1]),c:'r'};
+      rows.push(rr);
+    }
+  }
+  return `<div class="ldiv" style="grid-template-columns:repeat(${C},1.15em)">${rows.map(r=>r.map(c=>`<span class="${c.c}">${c.t?f(c.t):''}</span>`).join('')).join('')}</div>`;
+}
+function lHelp(){
+  const st=L.steps[L.k],d=L.div,h=L.hk,isDiv=L.phase==='div',over=isDiv&&d*h>st.cur;
+  const chips=Array.from({length:h},(_,x)=>{const k=x+1,v=d*k;
+    const c=isDiv?(v>st.cur?'over':(over&&k===h-1?'ok best':'ok')):(k===st.q?'ok best':'');
+    return `<span class="${c}">${f(d)} × ${f(k)} = ${f(v)}</span>`}).join('');
+  const arr=Array.from({length:h},(_,r)=>`<i class="${over&&r===h-1?'x':''}"></i>`.repeat(d)).join('');
+  let txt,btn=true;
+  if(isDiv){
+    if(over){txt=`${f(d*h)} أكبر من ${f(st.cur)}! يعني الجواب ${f(h-1)}`;btn=false}
+    else txt=`${f(d*h)} لسه ما تعدّى ${f(st.cur)}. زِد ${f(d)}`;
+  }else{
+    if(st.q===0){txt=`أي عدد × ${f(0)} = ${f(0)}`;btn=false}
+    else if(h>=st.q){txt=`${f(st.q)} × ${f(d)} = ${f(st.prod)}`;btn=false}
+    else txt=`كمّل لين توصل ${f(d)} × ${f(st.q)}`;
+  }
+  return `<div class="help"><h3>جدول ${f(d)}: نزيد ${f(d)} كل مرة</h3>
+  <div class="arr" style="grid-template-columns:repeat(${d},14px)">${arr}</div>
+  <div class="mul">${chips}</div><p>${txt}</p>
+  ${btn?`<button class="btn" id="lplus">+ ${f(d)}</button>`:''}</div>`;
+}
+function lOpts(ans,max){
+  const s=new Set([ans]);
+  [ans+1,ans-1,ans+2,ans-2,ans+3].forEach(x=>{if(s.size<4&&x>=0&&x<=max&&x!==ans)s.add(x)});
+  for(let x=0;s.size<4;x++)if(x<=max||max>50)s.add(x);
+  return [...s].sort(()=>Math.random()-.5).map(o=>`<button class="op" data-lv="${o}">${f(o)}</button>`).join('');
+}
+function lRender(note){
+  const st=L.steps[L.k],P=lP(),Q=Math.floor(L.dvd/L.div),R=L.dvd%L.div;
+  let ins='',opts='';
+  if(L.phase==='div'){
+    ins=(L.k===0&&st.i>0?`${f(L.digits[0])} أصغر من ${f(L.div)}، فناخذ ${f(st.cur)}. `:'')+`أقسم: كم مرة ${f(L.div)} في ${f(st.cur)}؟`;
+    opts=lOpts(st.q,9);
+  }else if(L.phase==='mul'){ins=`أضرب: ${f(st.q)} × ${f(L.div)} = ؟`;opts=lOpts(st.prod,99)}
+  else if(L.phase==='sub'){ins=`أطرح: ${f(st.cur)} − ${f(st.prod)} = ؟`;opts=lOpts(st.rem,99)}
+  else if(L.phase==='down'){const nx=L.digits[st.i+1];ins=`أنزّل الرقم اللي بعده (${f(nx)})`;opts=`<button class="btn" id="ldown" style="grid-column:1/-1">⬇️ أنزّل ${f(nx)}</button>`}
+  else{ins=R?`الجواب ${f(Q)} والباقي ${f(R)} ✅ نكتبه: ${f(Q)} R${f(R)}`:`الجواب ${f(Q)} ✅`}
+  app.innerHTML=`<div class="bar"><span>القسمة المطولة</span><span>${f(lRound)} / ${f(lTotal)}</span></div>
+  <div class="q" style="font-size:clamp(34px,9vw,50px);margin-bottom:8px">${f(L.dvd)} ÷ ${f(L.div)}</div>
+  <div class="st4">${['أقسم','أضرب','أطرح','أنزّل'].map((w,x)=>`<span class="${x===P?'on':''}">${w}</span>`).join('')}</div>
+  ${lGrid()}
+  <p id="ins" style="text-align:center;font-size:21px;font-weight:700;margin:4px 0 12px">${ins}</p>
+  ${L.help&&(L.phase==='div'||L.phase==='mul')?lHelp():''}
+  <div class="opts" id="lopts">${opts}</div>
+  <div class="msg" id="msg" aria-live="polite">${note||''}</div>
+  <div class="row">${(L.phase==='div'||L.phase==='mul')&&!L.help?'<button class="btn alt" id="lhelp">🧮 ساعدني بالضرب</button>':''}<button class="btn alt" id="quit">إنهاء</button></div>`;
+}
+function startLong(level){table='ld';lLevel=level;lTotal=level===5?HW.length:5;lRound=0;firstTry=0;moveRocket(0);lNext()}
+function lNext(){if(lRound>=lTotal)return finish();L=lMake(lLevel);lMiss=false;lRender()}
+function lPick(btn){
+  const st=L.steps[L.k],v=+btn.dataset.lv,ans=L.phase==='div'?st.q:L.phase==='mul'?st.prod:st.rem,msg=document.getElementById('msg');
+  if(v===ans){
+    if(L.phase==='div')L.phase='mul';
+    else if(L.phase==='mul')L.phase='sub';
+    else L.phase=L.k<L.steps.length-1?'down':'done';
+    if(L.phase==='done'){
+      if(!lMiss)firstTry++;
+      lRound++;moveRocket(lRound/lTotal);
+      const Q=Math.floor(L.dvd/L.div),R=L.dvd%L.div;
+      lRender(R?`الباقي ${f(R)} أصغر من ${f(L.div)} ✔️ نتأكد: ${f(Q)} × ${f(L.div)} + ${f(R)} = ${f(L.dvd)}`:`نتأكد بالضرب: ${f(Q)} × ${f(L.div)} = ${f(L.dvd)} ✔️`);
+      setTimeout(lNext,R?4200:3200);
+    }else lRender('صح 👏');
+  }else{
+    lMiss=true;btn.classList.add('bad');btn.disabled=true;
+    if(L.phase==='div')msg.textContent=L.div*v>st.cur?`${f(L.div)} × ${f(v)} = ${f(L.div*v)}، أكبر من ${f(st.cur)}. جرّب رقم أصغر`:`${f(L.div)} × ${f(v)} = ${f(L.div*v)}، يبقى كثير. جرّب رقم أكبر`;
+    else if(L.phase==='mul')msg.textContent=`استخدم جدول الضرب: ${f(st.q)} × ${f(L.div)}`;
+    else msg.textContent=`${f(st.cur)} − ${f(st.prod)}، تقدر تعدّ على أصابعك`;
+  }
+}
+
+app.addEventListener('click',e=>{
+  const t=e.target.closest('button,.fact');if(!t)return;
+  if(t.dataset.t){const d=t.dataset.t;d==='mix'?start('mix'):d==='fingers'?startFingers():d==='five'?startFive():d==='double'?startDouble():d==='long'?longMenu():d==='unit'?unitMenu():learn(+d);return}
+  if(t.dataset.u){lessonMenu(t.dataset.u);return}
+  if(t.dataset.gh){gStart(uKey,t.dataset.gh==='1');return}
+  if(t.dataset.go){gPick(t);return}
+  if(t.id==='unitback'){unitMenu();return}
+  if(t.dataset.l){startLong(+t.dataset.l);return}
+  if(t.closest('#nf'))return;
+  if(t.dataset.lv){lPick(t);return}
+  if(t.id==='ldown'){L.k++;L.phase='div';L.help=false;L.hk=1;lRender();return}
+  if(t.id==='lhelp'){L.help=true;lMiss=true;lRender();return}
+  if(t.id==='lplus'){L.hk++;lRender();return}
+  if(t.dataset.dv){dPick(t);return}
+  if(t.id==='dbl'){startDouble();return}
+  if(t.dataset.vv){vPick(t);return}
+  if(t.id==='cut'){vCut();return}
+  if(t.id==='five'){startFive();return}
+  if(t.dataset.f){fTap(t);return}
+  if(t.dataset.fv){fPick(t);return}
+  if(t.id==='hint'){fMiss=true;showCounts(false);return}
+  if(t.id==='fing'){startFingers();return}
+  if(t.classList.contains('op')){answer(t);return}
+  if(t.classList.contains('fact')){t.classList.toggle('hide');return}
+  switch(t.id){
+    case 'go':start(table);break;
+    case 'again':table==='f9'?startFingers():table==='f5'?startFive():table==='f2'?startDouble():table==='ld'?startLong(lLevel):table==='g'?gStart(G.key,G.hw):start(table);break;
+    case 'study':learn(table);break;
+    case 'back':case 'quit':home();break;
+    case 'hide':{const fs=app.querySelectorAll('.fact');const any=[...fs].some(x=>!x.classList.contains('hide'));fs.forEach(x=>x.classList.toggle('hide',any));t.textContent=any?'أظهر الأجوبة':'خبّي الأجوبة';break}
+  }
+});
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('fact')){e.preventDefault();e.target.classList.toggle('hide')}});
+digBtn.addEventListener('click',()=>{
+  arabic=!arabic;save();digBtn.textContent=arabic?'123':'١٢٣';
+  if(table==='name'||table==='greet'){}else if(table===null)home();else if(table==='unit')unitMenu();else if(table==='unitL')lessonMenu(uKey);else if(table==='g'&&G.i<G.probs.length){G.probs=G.items.map(LESSONS[G.key].mk);gRender()}else if(table==='ldm')longMenu();else if(table==='ld'&&app.querySelector('.ldiv'))lRender();else if(table==='f9'&&app.querySelector('.hands'))fAsk();else if(table==='f5'&&app.querySelector('.dots'))vAsk();else if(table==='f2'&&app.querySelector('.chain'))dAsk();else if(queue.length&&app.querySelector('.q')){ask()}else if(app.querySelector('.facts'))learn(table);else home();
+});
+digBtn.textContent=arabic?'123':'١٢٣';
+document.getElementById('rename').addEventListener('click',nameScreen);
+pname?home():nameScreen();
+}
+</script>
+</body>
+</html>
